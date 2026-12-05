@@ -1,0 +1,30 @@
+{
+  "name": "skill-buddy",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": { "name": "prime" },
+  "description": "Claude Code mod: a pixel character in a row above the prompt while one of your own skills is running, typing at his desk or jogging on a treadmill (one picked at random each run)",
+  "homepage": "https://github.com/primelogiclabio/claude-skill-buddy",
+  "repository": "https://github.com/primelogiclabio/claude-skill-buddy",
+  "userConfig": {
+    "plugins": {
+      "type": "string",
+      "title": "Plugins whose skills count as yours",
+      "description": "Plugin names, separated by commas. The character shows while a skill from one of them runs.",
+      "default": "daily-organizer, generate-docs, git-repo-creator, jira-dashboard, project-progress"
+    },
+    "includeUserSkills": {
+      "type": "boolean",
+      "title": "Count skills in your own skills folder",
+      "description": "Also show the character for skills kept in ~/.claude/skills.",
+      "default": true
+    },
+    "scene": {
+      "type": "string",
+      "title": "What he does",
+      "description": "random: typing or jogging, picked afresh each run; work: always typing at his desk; run: always on the treadmill.",
+      "options": ["random", "work", "run"],
+      "default": "random"
+    }
+  }
+}
