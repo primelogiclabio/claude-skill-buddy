@@ -1,12 +1,18 @@
 {
   "name": "skill-buddy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "author": { "name": "prime" },
   "description": "Claude Code mod: a pixel character in a row above the prompt while one of your own skills is running, typing at his desk or jogging on a treadmill (one picked at random each run)",
   "homepage": "https://github.com/primelogiclabio/claude-skill-buddy",
   "repository": "https://github.com/primelogiclabio/claude-skill-buddy",
   "userConfig": {
+    "show": {
+      "type": "boolean",
+      "title": "Show the character",
+      "description": "Draw the character while one of your skills runs. Off: the mod stays installed and draws nothing.",
+      "default": true
+    },
     "plugins": {
       "type": "string",
       "title": "Plugins whose skills count as yours",
