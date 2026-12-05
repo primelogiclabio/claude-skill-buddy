@@ -18,9 +18,9 @@ A fourth joins the pick by the month, so each has one chance in four:
 
 | Winter (Dec to Feb) | Spring (Mar to May) | Summer (Jun to Aug) | Fall (Sep to Nov) |
 | --- | --- | --- | --- |
-| ![The character buried by a heap of snow, then shaking it off](docs/winter.gif) | ![The character flying a kite that is struck by lightning](docs/spring.gif) | ![The character taking a golf swing](docs/summer.gif) | ![The character startled by a ghost that comes out from behind a pumpkin](docs/fall.gif) |
+| ![The character buried by a heap of snow, then shaking it off](docs/winter.gif) | ![The character flying a kite that is struck by lightning](docs/spring.gif) | ![The character taking a golf swing and the ball landing in a pond](docs/summer.gif) | ![The character startled by a ghost that comes out from behind a pumpkin](docs/fall.gif) |
 | "Snowed under by *skill-name*…" | "Flying through *skill-name*…" | "Taking a swing at *skill-name*…" | "Brewing up *skill-name*…" |
-| A heap of snow lands on him; his glasses peer out, he shakes it off | Lightning runs down the kite string; he is left sooty until a new kite goes up | A full golf swing, and the ball flies off | A ghost behind the pumpkin goes "BOO!"; he jumps and catches his coffee |
+| A heap of snow lands on him; his glasses peer out, he shakes it off | Lightning runs down the kite string; he is left sooty until a new kite goes up | A full golf swing, and the ball drops into the pond by his feet: "PLOP" | A ghost behind the pumpkin goes "BOO!"; he jumps and catches his coffee |
 
 The month is the computer's own, and the seasons are the northern
 hemisphere's.

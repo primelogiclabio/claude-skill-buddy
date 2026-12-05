@@ -57,7 +57,7 @@ const WORDS: Record<Art, { label: string; alt: string }> = {
   },
   summer: {
     label: 'Taking a swing at',
-    alt: 'Pixel character taking a golf swing',
+    alt: 'Pixel character taking a golf swing, the ball landing in a pond',
   },
   fall: {
     label: 'Brewing up',
