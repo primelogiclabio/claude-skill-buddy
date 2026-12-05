@@ -1,9 +1,9 @@
 {
   "name": "skill-buddy",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "author": { "name": "prime" },
-  "description": "Claude Code mod: a pixel character in a row above the prompt while one of your own skills is running, typing at his desk or jogging on a treadmill (one picked at random each run)",
+  "description": "Claude Code mod: a pixel character in a row above the prompt while one of your own skills is running, typing at his desk, jogging on a treadmill, typing until the laptop blows up, or the season's own mishap (one picked at random each run)",
   "homepage": "https://github.com/primelogiclabio/claude-skill-buddy",
   "repository": "https://github.com/primelogiclabio/claude-skill-buddy",
   "userConfig": {
@@ -28,8 +28,8 @@
     "scene": {
       "type": "string",
       "title": "What he does",
-      "description": "random: typing or jogging, picked afresh each run; work: always typing at his desk; run: always on the treadmill.",
-      "options": ["random", "work", "run"],
+      "description": "random: picked afresh each run from work, run, boom and the current season's scene; work: always typing at his desk; run: always on the treadmill; boom: typing until, a minute in, the laptop blows up; season: always the current season's scene (snow in winter, a kite in spring, golf in summer, a ghost in fall).",
+      "options": ["random", "work", "run", "boom", "season"],
       "default": "random"
     }
   }

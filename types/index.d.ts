@@ -1,8 +1,25 @@
-/** Which animation the band shows: at the desk typing, or on the treadmill. */
-export type Scene = 'work' | 'run'
+/** The season's own scene: one of these joins the pick, by the month. */
+export type Season = 'winter' | 'spring' | 'summer' | 'fall'
 
-/** The skill of yours that is running now, and the scene picked for this run. */
-export type Active = { skill: string; scene: Scene }
+/**
+ * What he does for one run of a skill: at the desk typing, on the treadmill,
+ * at the desk until the laptop blows up, or the current season's mishap.
+ */
+export type Scene = 'work' | 'run' | 'boom' | Season
+
+/**
+ * The animation on show. Every scene but `boom` has one of its own name; the
+ * `boom` scene starts on `work`, moves to `boom` (the laptop overheats and
+ * goes off) and ends on `fried` (carrying on at the wreck).
+ */
+export type Art = Scene | 'fried'
+
+/**
+ * The skill of yours that is running now, the scene picked for this run, the
+ * animation it has reached, and the run's number (a timer left over from an
+ * earlier run changes nothing).
+ */
+export type Active = { skill: string; scene: Scene; art: Art; run: number }
 
 declare module 'claude-code' {
   interface PluginState {
