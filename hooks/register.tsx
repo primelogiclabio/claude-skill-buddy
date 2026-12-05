@@ -34,6 +34,12 @@ const names = (list: unknown): Set<string> => {
 }
 
 export const register: Register = (on, options) => {
+  // Off: the mod stays installed, for the plugins that depend on it, and
+  // registers nothing.
+  if (options.show === false) {
+    return
+  }
+
   const myPlugins = names(options.plugins)
   const hasUserSkills = options.includeUserSkills !== false
   const fixed = SCENES.find(scene => scene === options.scene)

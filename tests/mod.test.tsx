@@ -136,3 +136,15 @@ test(
     await terminal.unmount()
   },
 )
+
+test('with show off he never appears', { options: { show: false } }, async ($, on) => {
+  on('skill.prompt', (_, e) => ({ text: e.text }))
+
+  await $.skill.prompt(MINE)
+
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...BAND, surface })
+    expect(await ui.find({ type: 'Text' })).toBeUndefined()
+    await ui.unmount()
+  }
+})

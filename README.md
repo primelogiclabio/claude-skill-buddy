@@ -37,12 +37,21 @@ clear the row.
 
 Each SVG animates itself (SMIL, no script), so the mod has no timer.
 
+## It comes with these skills
+
+The `claude-tools` skills daily-organizer, generate-docs, git-repo-creator,
+jira-dashboard and project-progress each list skill-buddy as a dependency, so
+installing any of them installs it too. If you'd rather not see the
+character, turn the `show` option off: that keeps the mod installed, which
+those skills need, and draws nothing.
+
 ## Options
 
 Set these in `/config`, or when the plugin is installed.
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| `show` | `true` | Draw the character. Turn it off to keep the mod installed and see nothing |
 | `plugins` | the five plugins above | Plugin names, separated by commas, whose skills count as yours |
 | `includeUserSkills` | `true` | Also count skills kept in `~/.claude/skills` |
 | `scene` | `random` | `random` picks typing or jogging afresh each run; `work` or `run` always shows that one |
@@ -53,6 +62,7 @@ Set these in `/config`, or when the plugin is installed.
 | --- | --- |
 | Desktop app, Code tab | The animated character and the text |
 | Claude Code CLI | The text only: a terminal can't draw an SVG |
+| VS Code extension chat panel | Nothing: the row above the prompt isn't drawn there |
 | claude.ai web, desktop Chat, Cowork, cloud sessions | Nothing. Mods run only inside Claude Code |
 
 Built and tested on Claude Code 2.1.335.
@@ -98,7 +108,7 @@ claude plugin test .
 - `types/index.d.ts` declares the one stored value, `skill-buddy.active`.
 - `tests/mod.test.tsx` covers a skill of yours showing one scene until the
   turn ends, both scenes turning up over many runs, other skills showing
-  nothing, and each option.
+  nothing, and each option, `show` included.
 
 ## License
 
