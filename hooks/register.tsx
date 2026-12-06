@@ -30,10 +30,14 @@ const FIRST_ART: Partial<Record<Scene, Art>> = { boom: 'work' }
 const BOOM_AFTER_MS = 58_000
 const FRIED_AFTER_MS = 5_000
 
-// How long he celebrates once the turn ends: one pass of the animation, which
-// ends with him standing still.
-const CHEER_MS = 5_000
+// How long the ending stays up once the turn is over, the cheer or the error:
+// one pass of the animation, which ends with him standing still.
+const ENDING_MS = 5_000
 const CHEER: Art = 'cheer'
+const ERROR: Art = 'error'
+
+// What closes the line of text. While a skill runs it trails off.
+const LINE_END: Partial<Record<Art, string>> = { cheer: '!', error: '.' }
 
 const WORDS: Record<Art, { label: string; alt: string }> = {
   work: {
@@ -71,6 +75,10 @@ const WORDS: Record<Art, { label: string; alt: string }> = {
   cheer: {
     label: 'Finished',
     alt: 'Pixel character whose party popper goes off in his face, then cheering under falling confetti',
+  },
+  error: {
+    label: 'Hit an error in',
+    alt: 'Pixel character hemmed in by error windows, his face in his hand',
   },
   winter: {
     label: 'Snowed under by',
@@ -195,18 +203,22 @@ export const register: Register = (on, options) => {
   })
 
   // The main loop's turn ending is the skill's end; a subagent's is not. A
-  // turn that ran one of the skills to its end gets the cheer, which a timer
-  // takes down; an interrupted one, or one with nothing running, just clears.
+  // turn that ran one of the skills gets an ending, which a timer takes down:
+  // the cheer if Claude answered, the error if an API error killed the turn.
+  // An interrupted or refused one, or one with nothing running, just clears.
   on('turn.complete', async ($, e, next) => {
     if (e.agentId === undefined) {
       const run = runs
 
       stopTimers()
 
-      if (isRunning && doesCelebrate && !e.isAborted) {
-        await update($, active, now => (now !== null && now.run === run ? { ...now, art: CHEER } : null))
+      const answered = e.reason === 'answer' && doesCelebrate ? CHEER : undefined
+      const ending = !isRunning ? undefined : e.reason === 'error' ? ERROR : answered
+
+      if (ending !== undefined) {
+        await update($, active, now => (now !== null && now.run === run ? { ...now, art: ending } : null))
         timers.push(
-          $.clock.after(CHEER_MS, () => {
+          $.clock.after(ENDING_MS, () => {
             void update($, active, now => (now !== null && now.run === run ? null : now))
           }),
         )
@@ -228,7 +240,7 @@ export const register: Register = (on, options) => {
     }
 
     const words = WORDS[now.art]
-    const line = `${words.label} ${now.skill}${now.art === 'cheer' ? '!' : '…'}`
+    const line = `${words.label} ${now.skill}${LINE_END[now.art] ?? '…'}`
 
     // The terminal has no vector element: it gets the words alone.
     if (e.surface === 'terminal') {

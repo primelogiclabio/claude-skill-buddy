@@ -283,6 +283,18 @@ test('a turn that was interrupted, or a second turn, gets no cheer', { options: 
   await $.turn.complete({ answer: '', durationMs: 1, isAborted: true, turnId: 't0', reason: 'aborted' })
   expect(await line()).toBe('')
 
+  // A refusal is neither a finish nor a failure of the skill: the row just goes.
+  await $.skill.prompt(MINE)
+  await $.turn.complete({
+    answer: '',
+    durationMs: 1,
+    isAborted: false,
+    turnId: 'r0',
+    reason: 'refusal',
+    refusal: { category: null, explanation: null },
+  })
+  expect(await line()).toBe('')
+
   // A turn with no skill in it that ends while he is cheering takes the cheer down.
   await $.skill.prompt(MINE)
   await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' })
@@ -298,6 +310,36 @@ test('a turn that was interrupted, or a second turn, gets no cheer', { options: 
   await clock.advance(10_000)
   expect(await line()).toBe('Working on generate-docs…')
 })
+
+test(
+  'a turn that dies on an API error gets the error scene, with celebrate off too',
+  { options: { scene: 'work', celebrate: false } },
+  async ($, on) => {
+    on('skill.prompt', (_, e) => ({ text: e.text }))
+    on('turn.complete', (_, e) => ({ text: e.answer }))
+    on('fs.read', (_, e) => ({ value: `<svg xmlns="http://www.w3.org/2000/svg"><title>${e.path}</title></svg>` }))
+    const clock = mock.clock(on)
+
+    await $.skill.prompt(MINE)
+    await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: 't0', reason: 'error' })
+
+    let ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+    expect((await ui.find({ type: 'Text' }))?.text).toBe('Hit an error in daily-organizer.')
+    expect(String((await ui.find({ type: 'Svg' }))?.props.source)).toContain('error.svg')
+    await ui.unmount()
+
+    await clock.advance(5_000)
+    ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+    expect(await ui.find({ type: 'Text' })).toBeUndefined()
+    await ui.unmount()
+
+    // An error in a turn that ran no skill shows nothing.
+    await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: 't1', reason: 'error' })
+    ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+    expect(await ui.find({ type: 'Text' })).toBeUndefined()
+    await ui.unmount()
+  },
+)
 
 test('with celebrate off the row goes when the turn ends', { options: { celebrate: false } }, async ($, on) => {
   on('skill.prompt', (_, e) => ({ text: e.text }))

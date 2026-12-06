@@ -42,6 +42,18 @@ scene was, and then the row goes:
 
 A turn you interrupt gets no cheer, and the `celebrate` option turns it off.
 
+If the turn dies on an API error instead (retries used up, the context limit),
+he gets this for the same five seconds:
+
+| Failed |
+| --- |
+| ![The character hemmed in by error windows, his face in his hand](docs/error.gif) |
+| "Hit an error in *skill-name*." |
+| Error windows pop up around him one after another. He looks from one to the next, panics, and ends with his face in his hand |
+
+Claude Code reports a turn that failed, not a skill that did: a skill whose own
+steps go wrong while Claude still answers counts as finished.
+
 It only draws the row. It doesn't change what the skill does, what Claude
 reads, or any tool call.
 
@@ -62,7 +74,7 @@ To see him for every skill, whoever made it, turn the `allSkills` option on.
 | --- | --- |
 | A skill starts (`skill.prompt`) | If the skill is yours, it picks a scene (reading the month from the clock) and stores `{ skill, scene, art, run }` in the session's state. For the blow-up scene it also sets a timer: 58 seconds on, `art` moves from the working animation to the blow-up, and 5 seconds after that to the aftermath |
 | The area above the prompt is drawn (`ui.render` on `AbovePrompt`) | With a skill stored, it draws the stored animation (`art`) as an animated SVG, 72 pixels square, and the line of text |
-| The main conversation's turn ends (`turn.complete`) | It stops the timers and moves `art` to the celebration; five seconds on, a timer clears the stored value, so the row goes away. An interrupted turn clears at once |
+| The main conversation's turn ends (`turn.complete`) | It stops the timers and moves `art` to the celebration; five seconds on, a timer clears the stored value, so the row goes away. A turn an API error ended gets the error animation the same way. An interrupted or refused turn clears at once |
 
 Claude Code announces a skill starting but not finishing, so "running" means
 until the turn ends. If Claude does other work after the skill in the same
@@ -122,7 +134,7 @@ The [repo README](https://github.com/primelogiclabio/claude-tools#installing) ha
 ## Using your own character
 
 The animations are in `assets/`: `work.svg`, `think.svg`, `run.svg`, `lab.svg`,
-`snooze.svg` and `sleep.svg`; `cheer.svg` for the celebration; for the blow-up
+`snooze.svg` and `sleep.svg`; `cheer.svg` for the celebration and `error.svg` for a failed turn; for the blow-up
 scene `boom.svg` (two seconds of overheating, the bang, the smoke clearing)
 and `fried.svg` (the aftermath); and one for each season, `winter.svg`,
 `spring.svg`, `summer.svg` and `fall.svg`. Replace them with your own to change who
