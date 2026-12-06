@@ -3,9 +3,10 @@ export type Season = 'winter' | 'spring' | 'summer' | 'fall'
 
 /**
  * What he does for one run of a skill: at the desk typing, on the treadmill,
- * at the desk until the laptop blows up, or the current season's mishap.
+ * at the desk until the laptop blows up, waving until he sees smoke, dozing
+ * off on his feet, falling out of bed, or the current season's mishap.
  */
-export type Scene = 'work' | 'run' | 'boom' | Season
+export type Scene = 'work' | 'run' | 'boom' | 'lab' | 'snooze' | 'sleep' | Season
 
 /**
  * The animation on show. Every scene but `boom` has one of its own name; the

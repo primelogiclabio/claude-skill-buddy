@@ -8,7 +8,7 @@ const DEFAULT_PLUGINS =
   'daily-organizer, generate-docs, git-repo-creator, jira-dashboard, project-progress'
 
 // The scenes that are in the pick all year. The current season's joins them.
-const ALWAYS: readonly Scene[] = ['work', 'run', 'boom']
+const ALWAYS: readonly Scene[] = ['work', 'run', 'boom', 'lab', 'snooze', 'sleep']
 
 // The season of each month, January first (northern hemisphere).
 const SEASONS: readonly Season[] = [
@@ -46,6 +46,18 @@ const WORDS: Record<Art, { label: string; alt: string }> = {
   fried: {
     label: 'Still working on',
     alt: 'Pixel character covered in soot, still at the charred laptop',
+  },
+  lab: {
+    label: 'Keeping an eye on',
+    alt: 'Pixel character waving, then panicking as smoke rises from the corner',
+  },
+  snooze: {
+    label: 'Dozing through',
+    alt: 'Pixel character dozing off on his feet, tipping over, then getting back up',
+  },
+  sleep: {
+    label: 'Sleeping on',
+    alt: 'Pixel character asleep in bed, falling out of it and climbing back in',
   },
   winter: {
     label: 'Snowed under by',
@@ -102,7 +114,7 @@ export const register: Register = (on, options) => {
   }
 
   // Each run of a skill gets one scene and keeps it: the one the `scene`
-  // option names, or one picked at random from the three that are always in
+  // option names, or one picked at random from the six that are always in
   // and the current season's. Within the boom scene the animation moves on by
   // the clock.
   const pickScene = (nowMs: number): Scene => {
