@@ -1,6 +1,6 @@
 {
   "name": "skill-buddy",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "license": "MIT",
   "author": { "name": "prime" },
   "description": "Claude Code mod: a pixel character in a row above the prompt while one of your own skills is running, typing at his desk, jogging on a treadmill, typing until the laptop blows up, or the season's own mishap (one picked at random each run)",

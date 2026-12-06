@@ -37,7 +37,7 @@ const WORDS: Record<Art, { label: string; alt: string }> = {
   },
   run: {
     label: 'Running',
-    alt: 'Pixel character jogging on a treadmill, tripping and getting back up',
+    alt: 'Pixel character jogging on a treadmill, tripping, being thrown off the side and climbing back on',
   },
   boom: {
     label: 'Working on',

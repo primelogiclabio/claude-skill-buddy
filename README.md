@@ -7,9 +7,9 @@ pick all year:
 
 | Working | Running | Working, until it blows up |
 | --- | --- | --- |
-| ![The character typing at a laptop](docs/working.gif) | ![The character jogging on a treadmill, tripping and getting back up](docs/running.gif) | ![The character typing at a laptop that overheats and blows up, then carrying on covered in soot](docs/boom.gif) |
+| ![The character typing at a laptop](docs/working.gif) | ![The character jogging on a treadmill, tripping, being thrown off the side and climbing back on](docs/running.gif) | ![The character typing at a laptop that overheats and blows up, then carrying on covered in soot](docs/boom.gif) |
 | "Working on *skill-name*…" | "Running *skill-name*…" | "Working on *skill-name*…", then "Still working on *skill-name*…" |
-| Typing at a laptop, code in his glasses, a mug steaming | Jogging on a treadmill. He trips, sees stars, gets up and runs again | The working scene for a minute. Then the laptop overheats and blows up, and he carries on at the wreck, covered in soot except behind his glasses |
+| Typing at a laptop, code in his glasses, a mug steaming | Jogging on a treadmill. He trips, is thrown off the side with a crash, climbs back on and runs again | The working scene for a minute. Then the laptop overheats and blows up, and he carries on at the wreck, covered in soot except behind his glasses |
 
 The third one's picture is shortened: in a session the bang comes a minute
 after the skill starts, so a run that ends sooner never gets there.
