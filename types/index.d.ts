@@ -12,10 +12,12 @@ export type Scene = 'work' | 'think' | 'run' | 'boom' | 'lab' | 'snooze' | 'slee
  * The animation on show. Every scene but `boom` has one of its own name; the
  * `boom` scene starts on `work`, moves to `boom` (the laptop overheats and
  * goes off) and ends on `fried` (carrying on at the wreck). Whatever the scene,
- * an ending follows when the turn does, for five seconds: `cheer`, the
- * celebration, or `error` when an API error ended the turn.
+ * `wait` takes over while Claude's question dialog is open, and an ending
+ * follows when the turn does: `cheer`, the celebration, or `error` when an API
+ * error ended the turn, each for five seconds, or `wait` again, until the next
+ * prompt, when the answer ends on a question.
  */
-export type Art = Scene | 'fried' | 'cheer' | 'error'
+export type Art = Scene | 'fried' | 'wait' | 'cheer' | 'error'
 
 /**
  * The skill of yours that is running now, the scene picked for this run, the
