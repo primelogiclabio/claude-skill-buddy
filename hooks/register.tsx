@@ -101,6 +101,9 @@ export const register: Register = (on, options) => {
     return
   }
 
+  // On: every skill counts, whoever made it, and the two options below are
+  // not consulted.
+  const isEverySkill = options.allSkills === true
   const myPlugins = names(options.plugins)
   const hasUserSkills = options.includeUserSkills !== false
   const fixed = ALWAYS.find(scene => scene === options.scene)
@@ -144,6 +147,7 @@ export const register: Register = (on, options) => {
 
   on('skill.prompt', async ($, e, next) => {
     const isMine =
+      isEverySkill ||
       (hasUserSkills && e.source === 'userSettings') ||
       myPlugins.has(e.pluginName ?? e.skill.split(':')[0] ?? '')
 
