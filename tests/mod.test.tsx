@@ -27,6 +27,7 @@ const MINE = {
 // The tests' clock starts at the turn of a year, so the season is winter.
 const LINES = {
   'Working on daily-organizer…': 'work.svg',
+  'Thinking about daily-organizer…': 'think.svg',
   'Running daily-organizer…': 'run.svg',
   'Keeping an eye on daily-organizer…': 'lab.svg',
   'Dozing through daily-organizer…': 'snooze.svg',
@@ -81,7 +82,7 @@ test('over many runs every scene in the pick turns up', async ($, on) => {
 
   // Which animation is up 58 seconds in tells the scenes apart.
   const seen = new Set<string>()
-  for (let run = 0; run < 160; run += 1) {
+  for (let run = 0; run < 200; run += 1) {
     await $.skill.prompt(MINE)
     await clock.advance(58_000)
     const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
@@ -90,7 +91,7 @@ test('over many runs every scene in the pick turns up', async ($, on) => {
     await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: `t${run}`, reason: 'answer' })
   }
 
-  expect([...seen].sort()).toEqual(['boom', 'lab', 'run', 'sleep', 'snooze', 'winter', 'work'])
+  expect([...seen].sort()).toEqual(['boom', 'lab', 'run', 'sleep', 'snooze', 'think', 'winter', 'work'])
 })
 
 test('a skill that is not mine shows nothing', async ($, on) => {
@@ -112,7 +113,7 @@ test('a skill from my own skills folder counts as mine', async ($, on) => {
   await $.skill.prompt({ ...SKILL, skill: 'my-notes', source: 'userSettings' })
 
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect((await ui.find({ type: 'Text' }))?.text).toMatch(/^(Working on|Running|Keeping an eye on|Dozing through|Sleeping on|Snowed under by) my-notes…$/)
+  expect((await ui.find({ type: 'Text' }))?.text).toMatch(/^(Working on|Thinking about|Running|Keeping an eye on|Dozing through|Sleeping on|Snowed under by) my-notes…$/)
   await ui.unmount()
 })
 

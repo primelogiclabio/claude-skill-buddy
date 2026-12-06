@@ -1,9 +1,9 @@
 {
   "name": "skill-buddy",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "license": "MIT",
   "author": { "name": "prime" },
-  "description": "Claude Code mod: a pixel character in a row above the prompt while one of your own skills is running, in a scene picked at random each run: typing at his desk, jogging on a treadmill, typing until the laptop blows up, panicking at smoke, dozing off, falling out of bed, or the season's own mishap",
+  "description": "Claude Code mod: a pixel character in a row above the prompt while one of your own skills is running, in a scene picked at random each run: typing at his desk, thinking up an idea that pops, jogging on a treadmill, typing until the laptop blows up, panicking at smoke, dozing off, falling out of bed, or the season's own mishap",
   "homepage": "https://github.com/primelogiclabio/claude-skill-buddy",
   "repository": "https://github.com/primelogiclabio/claude-skill-buddy",
   "userConfig": {
@@ -28,8 +28,8 @@
     "scene": {
       "type": "string",
       "title": "What he does",
-      "description": "random: picked afresh each run from work, run, boom, lab, snooze, sleep and the current season's scene; work: always typing at his desk; run: always on the treadmill; boom: typing until, a minute in, the laptop blows up; lab: waving until smoke rises from the corner; snooze: dozing off on his feet and tipping over; sleep: in bed, and falling out of it; season: always the current season's scene (snow in winter, a kite in spring, golf in summer, a ghost in fall).",
-      "options": ["random", "work", "run", "boom", "lab", "snooze", "sleep", "season"],
+      "description": "random: picked afresh each run from work, think, run, boom, lab, snooze, sleep and the current season's scene; work: always typing at his desk; think: a hand on his chin until his idea's light bulb pops; run: always on the treadmill; boom: typing until, a minute in, the laptop blows up; lab: waving until smoke rises from the corner; snooze: dozing off on his feet and tipping over; sleep: in bed, and falling out of it; season: always the current season's scene (snow in winter, a kite in spring, golf in summer, a ghost in fall).",
+      "options": ["random", "work", "think", "run", "boom", "lab", "snooze", "sleep", "season"],
       "default": "random"
     }
   }
