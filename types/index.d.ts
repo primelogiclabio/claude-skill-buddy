@@ -11,9 +11,10 @@ export type Scene = 'work' | 'think' | 'run' | 'boom' | 'lab' | 'snooze' | 'slee
 /**
  * The animation on show. Every scene but `boom` has one of its own name; the
  * `boom` scene starts on `work`, moves to `boom` (the laptop overheats and
- * goes off) and ends on `fried` (carrying on at the wreck).
+ * goes off) and ends on `fried` (carrying on at the wreck). Whatever the scene,
+ * `cheer` follows when the turn ends: the celebration, for five seconds.
  */
-export type Art = Scene | 'fried'
+export type Art = Scene | 'fried' | 'cheer'
 
 /**
  * The skill of yours that is running now, the scene picked for this run, the

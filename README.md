@@ -31,6 +31,17 @@ An eighth joins the pick by the month, so each has one chance in eight:
 The month is the computer's own, and the seasons are the northern
 hemisphere's.
 
+When Claude finishes the turn he celebrates for five seconds, whatever the
+scene was, and then the row goes:
+
+| Finished |
+| --- |
+| ![The character whose party popper goes off in his face, then cheering under falling confetti](docs/celebrating.gif) |
+| "Finished *skill-name*!" |
+| The party popper does nothing until he looks into it. Then the cheer: arms up, jumping under falling confetti |
+
+A turn you interrupt gets no cheer, and the `celebrate` option turns it off.
+
 It only draws the row. It doesn't change what the skill does, what Claude
 reads, or any tool call.
 
@@ -51,7 +62,7 @@ To see him for every skill, whoever made it, turn the `allSkills` option on.
 | --- | --- |
 | A skill starts (`skill.prompt`) | If the skill is yours, it picks a scene (reading the month from the clock) and stores `{ skill, scene, art, run }` in the session's state. For the blow-up scene it also sets a timer: 58 seconds on, `art` moves from the working animation to the blow-up, and 5 seconds after that to the aftermath |
 | The area above the prompt is drawn (`ui.render` on `AbovePrompt`) | With a skill stored, it draws the stored animation (`art`) as an animated SVG, 72 pixels square, and the line of text |
-| The main conversation's turn ends (`turn.complete`) | It clears the stored value and stops the timers, so the row goes away |
+| The main conversation's turn ends (`turn.complete`) | It stops the timers and moves `art` to the celebration; five seconds on, a timer clears the stored value, so the row goes away. An interrupted turn clears at once |
 
 Claude Code announces a skill starting but not finishing, so "running" means
 until the turn ends. If Claude does other work after the skill in the same
@@ -78,6 +89,7 @@ Set these in `/config`, or when the plugin is installed.
 | `allSkills` | `false` | Show the character while any skill runs, whoever made it: the next two options are then not consulted |
 | `plugins` | the five plugins above | Plugin names, separated by commas, whose skills count as yours |
 | `includeUserSkills` | `true` | Also count skills kept in `~/.claude/skills` |
+| `celebrate` | `true` | Cheer for five seconds when the turn ends. Off: the row goes at once |
 | `scene` | `random` | `random` picks afresh each run from `work`, `think`, `run`, `boom`, `lab`, `snooze`, `sleep` and the current season's scene; any of those seven names always shows that one (`think` is the idea that pops, `boom` is the one where the laptop blows up, `lab` the smoke, `snooze` the tipping over, `sleep` the fall out of bed); `season` always shows the current season's |
 
 ## Where it works
@@ -110,7 +122,7 @@ The [repo README](https://github.com/primelogiclabio/claude-tools#installing) ha
 ## Using your own character
 
 The animations are in `assets/`: `work.svg`, `think.svg`, `run.svg`, `lab.svg`,
-`snooze.svg` and `sleep.svg`; for the blow-up
+`snooze.svg` and `sleep.svg`; `cheer.svg` for the celebration; for the blow-up
 scene `boom.svg` (two seconds of overheating, the bang, the smoke clearing)
 and `fried.svg` (the aftermath); and one for each season, `winter.svg`,
 `spring.svg`, `summer.svg` and `fall.svg`. Replace them with your own to change who

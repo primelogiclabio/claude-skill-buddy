@@ -30,6 +30,11 @@ const FIRST_ART: Partial<Record<Scene, Art>> = { boom: 'work' }
 const BOOM_AFTER_MS = 58_000
 const FRIED_AFTER_MS = 5_000
 
+// How long he celebrates once the turn ends: one pass of the animation, which
+// ends with him standing still.
+const CHEER_MS = 5_000
+const CHEER: Art = 'cheer'
+
 const WORDS: Record<Art, { label: string; alt: string }> = {
   work: {
     label: 'Working on',
@@ -62,6 +67,10 @@ const WORDS: Record<Art, { label: string; alt: string }> = {
   sleep: {
     label: 'Sleeping on',
     alt: 'Pixel character asleep in bed, falling out of it and climbing back in',
+  },
+  cheer: {
+    label: 'Finished',
+    alt: 'Pixel character whose party popper goes off in his face, then cheering under falling confetti',
   },
   winter: {
     label: 'Snowed under by',
@@ -108,8 +117,10 @@ export const register: Register = (on, options) => {
   const hasUserSkills = options.includeUserSkills !== false
   const fixed = ALWAYS.find(scene => scene === options.scene)
   const isSeasonOnly = options.scene === 'season'
+  const doesCelebrate = options.celebrate !== false
   const art = new Map<Art, string>()
   let runs = 0
+  let isRunning = false
   let timers: Timer[] = []
 
   const stopTimers = (): void => {
@@ -140,6 +151,7 @@ export const register: Register = (on, options) => {
   // start clean.
   on('session.start', async ($, e, next) => {
     stopTimers()
+    isRunning = false
     await update($, active, () => null)
 
     return next(e)
@@ -157,6 +169,7 @@ export const register: Register = (on, options) => {
       const run = (runs += 1)
 
       stopTimers()
+      isRunning = true
       await update($, active, () => ({ skill, scene, art: FIRST_ART[scene] ?? scene, run }))
 
       if (scene === 'boom') {
@@ -181,11 +194,27 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  // The main loop's turn ending is the skill's end; a subagent's is not.
+  // The main loop's turn ending is the skill's end; a subagent's is not. A
+  // turn that ran one of the skills to its end gets the cheer, which a timer
+  // takes down; an interrupted one, or one with nothing running, just clears.
   on('turn.complete', async ($, e, next) => {
     if (e.agentId === undefined) {
+      const run = runs
+
       stopTimers()
-      await update($, active, () => null)
+
+      if (isRunning && doesCelebrate && !e.isAborted) {
+        await update($, active, now => (now !== null && now.run === run ? { ...now, art: CHEER } : null))
+        timers.push(
+          $.clock.after(CHEER_MS, () => {
+            void update($, active, now => (now !== null && now.run === run ? null : now))
+          }),
+        )
+      } else {
+        await update($, active, () => null)
+      }
+
+      isRunning = false
     }
 
     return next(e)
@@ -199,7 +228,7 @@ export const register: Register = (on, options) => {
     }
 
     const words = WORDS[now.art]
-    const line = `${words.label} ${now.skill}…`
+    const line = `${words.label} ${now.skill}${now.art === 'cheer' ? '!' : '…'}`
 
     // The terminal has no vector element: it gets the words alone.
     if (e.surface === 'terminal') {

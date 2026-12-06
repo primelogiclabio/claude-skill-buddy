@@ -39,7 +39,7 @@ test('one of my skills shows one scene, the same one until the turn ends', async
   on('skill.prompt', (_, e) => ({ text: e.text }))
   on('turn.complete', (_, e) => ({ text: e.answer }))
   on('fs.read', (_, e) => ({ value: `<svg xmlns="http://www.w3.org/2000/svg"><title>${e.path}</title></svg>` }))
-  mock.clock(on)
+  const clock = mock.clock(on)
 
   await $.skill.prompt(MINE)
 
@@ -61,13 +61,25 @@ test('one of my skills shows one scene, the same one until the turn ends', async
   expect((await terminal.find({ type: 'Text' }))?.text).toBe(line)
   await terminal.unmount()
 
-  // A subagent's turn ending leaves him there; the main loop's clears the band.
+  // A subagent's turn ending leaves him there; the main loop's brings the
+  // cheer, and five seconds on the band clears.
   await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: 't1', agentId: 'a1', reason: 'answer' })
   ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
   expect((await ui.find({ type: 'Text' }))?.text).toBe(line)
   await ui.unmount()
 
   await $.turn.complete({ answer: 'Done.', durationMs: 1, isAborted: false, turnId: 't0', reason: 'answer' })
+  ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect((await ui.find({ type: 'Text' }))?.text).toBe('Finished daily-organizer!')
+  expect(String((await ui.find({ type: 'Svg' }))?.props.source)).toContain('cheer.svg')
+  await ui.unmount()
+
+  await clock.advance(4_000)
+  const later = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect((await later.find({ type: 'Text' }))?.text).toBe('Finished daily-organizer!')
+  await later.unmount()
+
+  await clock.advance(1_000)
   ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
   expect(await ui.find({ type: 'Svg' })).toBeUndefined()
   expect(await ui.find({ type: 'Text' })).toBeUndefined()
@@ -120,6 +132,7 @@ test('a skill from my own skills folder counts as mine', async ($, on) => {
 test('the scene option fixes what he does', { options: { scene: 'run' } }, async ($, on) => {
   on('skill.prompt', (_, e) => ({ text: e.text }))
   on('turn.complete', (_, e) => ({ text: e.answer }))
+  mock.clock(on)
 
   for (let run = 0; run < 10; run += 1) {
     await $.skill.prompt(MINE)
@@ -165,6 +178,8 @@ test(
     expect(await shown()).toEqual({ line: 'Still working on daily-organizer…', art: 'fried' })
 
     await endTurn('t0')
+    expect(await shown()).toEqual({ line: 'Finished daily-organizer!', art: 'cheer' })
+    await clock.advance(5_000)
     expect(await shown()).toEqual({ line: '', art: '' })
 
     // A run that ends inside the minute never blows up, then or later.
@@ -234,6 +249,7 @@ test(
 test('with allSkills on, every skill counts', { options: { allSkills: true, includeUserSkills: false, scene: 'work' } }, async ($, on) => {
   on('skill.prompt', (_, e) => ({ text: e.text }))
   on('turn.complete', (_, e) => ({ text: e.answer }))
+  mock.clock(on)
 
   const others = [
     [{ ...SKILL, skill: 'anthropic-skills:pdf', pluginName: 'anthropic-skills', source: 'plugin' }, 'pdf'],
@@ -248,6 +264,52 @@ test('with allSkills on, every skill counts', { options: { allSkills: true, incl
     await terminal.unmount()
     await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: name, reason: 'answer' })
   }
+})
+
+test('a turn that was interrupted, or a second turn, gets no cheer', { options: { scene: 'work' } }, async ($, on) => {
+  on('skill.prompt', (_, e) => ({ text: e.text }))
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+  const clock = mock.clock(on)
+
+  const line = async (): Promise<string> => {
+    const terminal = await $.ui.mount({ ...BAND, surface: 'terminal' })
+    const text = (await terminal.find({ type: 'Text' }))?.text ?? ''
+    await terminal.unmount()
+
+    return text
+  }
+
+  await $.skill.prompt(MINE)
+  await $.turn.complete({ answer: '', durationMs: 1, isAborted: true, turnId: 't0', reason: 'aborted' })
+  expect(await line()).toBe('')
+
+  // A turn with no skill in it that ends while he is cheering takes the cheer down.
+  await $.skill.prompt(MINE)
+  await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' })
+  expect(await line()).toBe('Finished daily-organizer!')
+  await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: 't2', reason: 'answer' })
+  expect(await line()).toBe('')
+
+  // A skill that starts during the cheer takes over, and the cheer's timer leaves it alone.
+  await $.skill.prompt(MINE)
+  await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: 't3', reason: 'answer' })
+  await clock.advance(2_000)
+  await $.skill.prompt({ ...MINE, skill: 'generate-docs:generate-docs', pluginName: 'generate-docs' })
+  await clock.advance(10_000)
+  expect(await line()).toBe('Working on generate-docs…')
+})
+
+test('with celebrate off the row goes when the turn ends', { options: { celebrate: false } }, async ($, on) => {
+  on('skill.prompt', (_, e) => ({ text: e.text }))
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+  mock.clock(on)
+
+  await $.skill.prompt(MINE)
+  await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: 't0', reason: 'answer' })
+
+  const terminal = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect(await terminal.find({ type: 'Text' })).toBeUndefined()
+  await terminal.unmount()
 })
 
 test('with show off he never appears', { options: { show: false } }, async ($, on) => {
