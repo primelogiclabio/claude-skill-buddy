@@ -33,7 +33,7 @@ const FRIED_AFTER_MS = 5_000
 const WORDS: Record<Art, { label: string; alt: string }> = {
   work: {
     label: 'Working on',
-    alt: 'Pixel character typing at a laptop',
+    alt: 'Pixel character typing at a laptop, knocking his coffee over it and mopping up',
   },
   run: {
     label: 'Running',
