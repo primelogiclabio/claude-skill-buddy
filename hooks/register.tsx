@@ -35,6 +35,10 @@ const FRIED_AFTER_MS = 5_000
 const ENDING_MS = 5_000
 const CHEER: Art = 'cheer'
 const ERROR: Art = 'error'
+const WAIT: Art = 'wait'
+
+// An answer that ends on a question, give or take closing quotes and markup.
+const ASKS = /\?[\s*_)"'’”`]*$/
 
 // What closes the line of text. While a skill runs it trails off.
 const LINE_END: Partial<Record<Art, string>> = { cheer: '!', error: '.' }
@@ -75,6 +79,10 @@ const WORDS: Record<Art, { label: string; alt: string }> = {
   cheer: {
     label: 'Finished',
     alt: 'Pixel character whose party popper goes off in his face, then cheering under falling confetti',
+  },
+  wait: {
+    label: 'Waiting for your answer on',
+    alt: 'Pixel character under a question mark, tapping his foot and checking his watch as a tumbleweed rolls past',
   },
   error: {
     label: 'Hit an error in',
@@ -129,6 +137,8 @@ export const register: Register = (on, options) => {
   const art = new Map<Art, string>()
   let runs = 0
   let isRunning = false
+  // While Claude's question dialog is open: the animation to go back to.
+  let resume: Art | undefined
   let timers: Timer[] = []
 
   const stopTimers = (): void => {
@@ -160,6 +170,7 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     stopTimers()
     isRunning = false
+    resume = undefined
     await update($, active, () => null)
 
     return next(e)
@@ -178,13 +189,22 @@ export const register: Register = (on, options) => {
 
       stopTimers()
       isRunning = true
+      resume = undefined
       await update($, active, () => ({ skill, scene, art: FIRST_ART[scene] ?? scene, run }))
 
       if (scene === 'boom') {
         // Moves this run's animation on; a run that has ended, or been
         // replaced by another skill's, is left alone.
-        const move = (to: Art): Promise<unknown> =>
-          update($, active, now => (now !== null && now.run === run ? { ...now, art: to } : now))
+        const move = (to: Art): Promise<unknown> => {
+          // He is waiting on an answer: the move is kept for when it comes.
+          if (resume !== undefined && runs === run) {
+            resume = to
+
+            return Promise.resolve()
+          }
+
+          return update($, active, now => (now !== null && now.run === run ? { ...now, art: to } : now))
+        }
 
         timers.push(
           $.clock.after(BOOM_AFTER_MS, () => {
@@ -202,26 +222,73 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
+  // While Claude's question dialog is open he waits; the answer puts the
+  // run's own animation back.
+  on('tool.call', { tool: 'AskUserQuestion' }, async ($, e, next) => {
+    const run = runs
+
+    if (isRunning && resume === undefined) {
+      await update($, active, now => {
+        if (now === null || now.run !== run || now.art === WAIT) {
+          return now
+        }
+
+        resume = now.art
+
+        return { ...now, art: WAIT }
+      })
+    }
+
+    try {
+      return await next(e)
+    } finally {
+      const back = resume
+
+      if (back !== undefined && runs === run) {
+        resume = undefined
+        await update($, active, now => (now !== null && now.run === run && now.art === WAIT ? { ...now, art: back } : now))
+      }
+    }
+  })
+
+  // A turn that ended on a question leaves him waiting: the person's next
+  // prompt is the answer, and takes the row down.
+  on('prompt.submit', async ($, e, next) => {
+    if (!isRunning && e.isMeta !== true) {
+      await update($, active, now => (now !== null && now.art === WAIT ? null : now))
+    }
+
+    return next(e)
+  })
+
   // The main loop's turn ending is the skill's end; a subagent's is not. A
-  // turn that ran one of the skills gets an ending, which a timer takes down:
-  // the cheer if Claude answered, the error if an API error killed the turn.
-  // An interrupted or refused one, or one with nothing running, just clears.
+  // turn that ran one of the skills gets an ending: the error if an API error
+  // killed the turn; if Claude answered, waiting when the answer ends on a
+  // question and the cheer when it does not. A timer takes the cheer and the
+  // error down; the waiting stays for the person's next prompt. An interrupted
+  // or refused turn, or one with nothing running, just clears.
   on('turn.complete', async ($, e, next) => {
     if (e.agentId === undefined) {
       const run = runs
 
       stopTimers()
 
-      const answered = e.reason === 'answer' && doesCelebrate ? CHEER : undefined
+      const cheer = doesCelebrate ? CHEER : undefined
+      const answered = e.reason !== 'answer' ? undefined : ASKS.test(e.answer) ? WAIT : cheer
       const ending = !isRunning ? undefined : e.reason === 'error' ? ERROR : answered
+
+      resume = undefined
 
       if (ending !== undefined) {
         await update($, active, now => (now !== null && now.run === run ? { ...now, art: ending } : null))
-        timers.push(
-          $.clock.after(ENDING_MS, () => {
-            void update($, active, now => (now !== null && now.run === run ? null : now))
-          }),
-        )
+
+        if (ending !== WAIT) {
+          timers.push(
+            $.clock.after(ENDING_MS, () => {
+              void update($, active, now => (now !== null && now.run === run ? null : now))
+            }),
+          )
+        }
       } else {
         await update($, active, () => null)
       }

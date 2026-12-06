@@ -341,6 +341,84 @@ test(
   },
 )
 
+test("while Claude's question is open he waits, then goes back to what he was doing", { options: { scene: 'run' } }, async ($, on) => {
+  let open: () => void = () => {}
+  let answer: () => void = () => {}
+  const opened = new Promise<void>(resolve => {
+    open = resolve
+  })
+  const answered = new Promise<void>(resolve => {
+    answer = resolve
+  })
+
+  on('skill.prompt', (_, e) => ({ text: e.text }))
+  on('tool.call', async () => {
+    open()
+    await answered
+
+    return { result: {} }
+  })
+  on('fs.read', (_, e) => ({ value: `<svg xmlns="http://www.w3.org/2000/svg"><title>${e.path}</title></svg>` }))
+  mock.clock(on)
+
+  const shown = async (): Promise<{ line: string; art: string }> => {
+    const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+    const line = (await ui.find({ type: 'Text' }))?.text ?? ''
+    const art = /(\w+)\.svg/.exec(String((await ui.find({ type: 'Svg' }))?.props.source ?? ''))?.[1] ?? ''
+    await ui.unmount()
+
+    return { line, art }
+  }
+
+  await $.skill.prompt(MINE)
+  const asked = $.tool.call({
+    tool: 'AskUserQuestion',
+    questions: [{ question: 'Which one?', header: 'Pick', options: [], multiSelect: false }],
+  })
+  await opened
+  expect(await shown()).toEqual({ line: 'Waiting for your answer on daily-organizer…', art: 'wait' })
+
+  answer()
+  await asked
+  expect(await shown()).toEqual({ line: 'Running daily-organizer…', art: 'run' })
+})
+
+test(
+  'a turn that ends on a question leaves him waiting until the next prompt',
+  { options: { scene: 'work', celebrate: false } },
+  async ($, on) => {
+    on('skill.prompt', (_, e) => ({ text: e.text }))
+    on('turn.complete', (_, e) => ({ text: e.answer }))
+    on('prompt.submit', (_, e) => ({ text: e.text }))
+    const clock = mock.clock(on)
+
+    const line = async (): Promise<string> => {
+      const terminal = await $.ui.mount({ ...BAND, surface: 'terminal' })
+      const text = (await terminal.find({ type: 'Text' }))?.text ?? ''
+      await terminal.unmount()
+
+      return text
+    }
+
+    await $.skill.prompt(MINE)
+    await $.turn.complete({
+      answer: 'Two ways to do this.\n\n**Which one do you want?**',
+      durationMs: 1,
+      isAborted: false,
+      turnId: 't0',
+      reason: 'answer',
+    })
+    expect(await line()).toBe('Waiting for your answer on daily-organizer…')
+
+    // No timer takes it down: it is the person's turn.
+    await clock.advance(600_000)
+    expect(await line()).toBe('Waiting for your answer on daily-organizer…')
+
+    await $.prompt.submit({ text: 'The first one.', wait: true, origin: { kind: 'composer' } })
+    expect(await line()).toBe('')
+  },
+)
+
 test('with celebrate off the row goes when the turn ends', { options: { celebrate: false } }, async ($, on) => {
   on('skill.prompt', (_, e) => ({ text: e.text }))
   on('turn.complete', (_, e) => ({ text: e.answer }))

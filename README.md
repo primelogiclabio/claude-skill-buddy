@@ -31,8 +31,20 @@ An eighth joins the pick by the month, so each has one chance in eight:
 The month is the computer's own, and the seasons are the northern
 hemisphere's.
 
-When Claude finishes the turn he celebrates for five seconds, whatever the
-scene was, and then the row goes:
+Whatever the scene, he stops to wait when Claude asks you something:
+
+| Waiting |
+| --- |
+| ![The character under a question mark, tapping his foot and checking his watch as a tumbleweed rolls past](docs/waiting.gif) |
+| "Waiting for your answer on *skill-name*…" |
+| A question mark over his head and one foot tapping. He checks his watch, and a tumbleweed rolls past |
+
+That is while Claude's question dialog is open, after which he goes back to
+what he was doing, and when Claude ends the turn on a question, where he
+waits until your next message.
+
+When Claude finishes the turn without one, he celebrates for five seconds,
+and then the row goes:
 
 | Finished |
 | --- |
@@ -74,7 +86,8 @@ To see him for every skill, whoever made it, turn the `allSkills` option on.
 | --- | --- |
 | A skill starts (`skill.prompt`) | If the skill is yours, it picks a scene (reading the month from the clock) and stores `{ skill, scene, art, run }` in the session's state. For the blow-up scene it also sets a timer: 58 seconds on, `art` moves from the working animation to the blow-up, and 5 seconds after that to the aftermath |
 | The area above the prompt is drawn (`ui.render` on `AbovePrompt`) | With a skill stored, it draws the stored animation (`art`) as an animated SVG, 72 pixels square, and the line of text |
-| The main conversation's turn ends (`turn.complete`) | It stops the timers and moves `art` to the celebration; five seconds on, a timer clears the stored value, so the row goes away. A turn an API error ended gets the error animation the same way. An interrupted or refused turn clears at once |
+| Claude asks a question (`tool.call` of `AskUserQuestion`) | It moves `art` to the waiting animation until the call returns, then puts back what was there |
+| The main conversation's turn ends (`turn.complete`) | It stops the timers. An answer that ends on a question moves `art` to the waiting animation, which your next prompt (`prompt.submit`) clears. Any other answer moves `art` to the celebration; five seconds on, a timer clears the stored value, so the row goes away. A turn an API error ended gets the error animation the same way. An interrupted or refused turn clears at once |
 
 Claude Code announces a skill starting but not finishing, so "running" means
 until the turn ends. If Claude does other work after the skill in the same
@@ -134,7 +147,7 @@ The [repo README](https://github.com/primelogiclabio/claude-tools#installing) ha
 ## Using your own character
 
 The animations are in `assets/`: `work.svg`, `think.svg`, `run.svg`, `lab.svg`,
-`snooze.svg` and `sleep.svg`; `cheer.svg` for the celebration and `error.svg` for a failed turn; for the blow-up
+`snooze.svg` and `sleep.svg`; `wait.svg` for a question, `cheer.svg` for the celebration and `error.svg` for a failed turn; for the blow-up
 scene `boom.svg` (two seconds of overheating, the bang, the smoke clearing)
 and `fried.svg` (the aftermath); and one for each season, `winter.svg`,
 `spring.svg`, `summer.svg` and `fall.svg`. Replace them with your own to change who
