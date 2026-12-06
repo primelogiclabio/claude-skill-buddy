@@ -43,6 +43,8 @@ reads, or any tool call.
 Built-in skills, other plugins' skills and a project's own skills
 (`.claude/skills` in a repo) don't count.
 
+To see him for every skill, whoever made it, turn the `allSkills` option on.
+
 ## How it works
 
 | When | What the mod does |
@@ -73,6 +75,7 @@ Set these in `/config`, or when the plugin is installed.
 | Option | Default | What it does |
 | --- | --- | --- |
 | `show` | `true` | Draw the character. Turn it off to keep the mod installed and see nothing |
+| `allSkills` | `false` | Show the character while any skill runs, whoever made it: the next two options are then not consulted |
 | `plugins` | the five plugins above | Plugin names, separated by commas, whose skills count as yours |
 | `includeUserSkills` | `true` | Also count skills kept in `~/.claude/skills` |
 | `scene` | `random` | `random` picks afresh each run from `work`, `think`, `run`, `boom`, `lab`, `snooze`, `sleep` and the current season's scene; any of those seven names always shows that one (`think` is the idea that pops, `boom` is the one where the laptop blows up, `lab` the smoke, `snooze` the tipping over, `sleep` the fall out of bed); `season` always shows the current season's |

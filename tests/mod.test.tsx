@@ -231,6 +231,25 @@ test(
   },
 )
 
+test('with allSkills on, every skill counts', { options: { allSkills: true, includeUserSkills: false, scene: 'work' } }, async ($, on) => {
+  on('skill.prompt', (_, e) => ({ text: e.text }))
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+
+  const others = [
+    [{ ...SKILL, skill: 'anthropic-skills:pdf', pluginName: 'anthropic-skills', source: 'plugin' }, 'pdf'],
+    [{ ...SKILL, skill: 'code-review', source: 'built-in' }, 'code-review'],
+    [{ ...SKILL, skill: 'my-notes', source: 'userSettings' }, 'my-notes'],
+  ] as const
+
+  for (const [skill, name] of others) {
+    await $.skill.prompt(skill)
+    const terminal = await $.ui.mount({ ...BAND, surface: 'terminal' })
+    expect((await terminal.find({ type: 'Text' }))?.text).toBe(`Working on ${name}…`)
+    await terminal.unmount()
+    await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: name, reason: 'answer' })
+  }
+})
+
 test('with show off he never appears', { options: { show: false } }, async ($, on) => {
   on('skill.prompt', (_, e) => ({ text: e.text }))
 
