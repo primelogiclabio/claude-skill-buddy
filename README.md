@@ -2,7 +2,7 @@
 
 A Claude Code mod that shows a pixel character in a row above the prompt
 while one of your own skills is running. Each run he does one thing, picked
-at random, and keeps at it until Claude finishes the turn. Three are in the
+at random, and keeps at it until Claude finishes the turn. Six are in the
 pick all year:
 
 | Working | Running | Working, until it blows up |
@@ -14,7 +14,13 @@ pick all year:
 The third one's picture is shortened: in a session the bang comes a minute
 after the skill starts, so a run that ends sooner never gets there.
 
-A fourth joins the pick by the month, so each has one chance in four:
+| Keeping an eye out | Dozing off | Asleep |
+| --- | --- | --- |
+| ![The character waving, then panicking as smoke rises from the corner](docs/lab.gif) | ![The character dozing off on his feet, tipping over, then getting back up](docs/snoozing.gif) | ![The character asleep in bed, falling out of it and climbing back in](docs/sleeping.gif) |
+| "Keeping an eye on *skill-name*…" | "Dozing through *skill-name*…" | "Sleeping on *skill-name*…" |
+| He waves hello. Smoke starts rising from the corner; he freezes, panics, and settles once it clears | Dozing on his feet, he tips over, sleeps on where he lands, wakes with a start and gets back up | In bed with his teddy, he rolls off the edge onto the floor with a "THUD!", then climbs back in |
+
+A seventh joins the pick by the month, so each has one chance in seven:
 
 | Winter (Dec to Feb) | Spring (Mar to May) | Summer (Jun to Aug) | Fall (Sep to Nov) |
 | --- | --- | --- | --- |
@@ -69,7 +75,7 @@ Set these in `/config`, or when the plugin is installed.
 | `show` | `true` | Draw the character. Turn it off to keep the mod installed and see nothing |
 | `plugins` | the five plugins above | Plugin names, separated by commas, whose skills count as yours |
 | `includeUserSkills` | `true` | Also count skills kept in `~/.claude/skills` |
-| `scene` | `random` | `random` picks afresh each run from `work`, `run`, `boom` and the current season's scene; `work`, `run` or `boom` always shows that one (`boom` is the one where the laptop blows up); `season` always shows the current season's |
+| `scene` | `random` | `random` picks afresh each run from `work`, `run`, `boom`, `lab`, `snooze`, `sleep` and the current season's scene; any of those six names always shows that one (`boom` is the one where the laptop blows up, `lab` the smoke, `snooze` the tipping over, `sleep` the fall out of bed); `season` always shows the current season's |
 
 ## Where it works
 
@@ -100,13 +106,14 @@ The [repo README](https://github.com/primelogiclabio/claude-tools#installing) ha
 
 ## Using your own character
 
-The animations are in `assets/`: `work.svg` and `run.svg`; for the blow-up
+The animations are in `assets/`: `work.svg`, `run.svg`, `lab.svg`,
+`snooze.svg` and `sleep.svg`; for the blow-up
 scene `boom.svg` (two seconds of overheating, the bang, the smoke clearing)
 and `fried.svg` (the aftermath); and one for each season, `winter.svg`,
 `spring.svg`, `summer.svg` and `fall.svg`. Replace them with your own to change who
 shows up. Each must be one animated SVG that loops by itself (SMIL or CSS, no
 script) and is at most 131,072 characters long, which is the most Claude Code
-draws. `run.svg` is about 112,000 and `boom.svg` about 118,000, so there is
+draws. `boom.svg` is about 118,000 and `sleep.svg` about 104,000, so there is
 little room to make those busier. `boom.svg` is on show for five seconds, a
 little less than one loop, and should end on what `fried.svg` opens with.
 
