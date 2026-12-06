@@ -104,6 +104,10 @@ installing any of them installs it too. If you'd rather not see the
 character, turn the `show` option off: that keeps the mod installed, which
 those skills need, and draws nothing.
 
+jira-dashboard (0.13.0) and daily-organizer (0.29.0) also draw the character
+inside their own pages, left of the title. That is separate from this mod: the
+pages need nothing installed and the `show` option doesn't affect them.
+
 ## Options
 
 Set these in `/config`, or when the plugin is installed.
