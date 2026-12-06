@@ -2,7 +2,7 @@
 
 A Claude Code mod that shows a pixel character in a row above the prompt
 while one of your own skills is running. Each run he does one thing, picked
-at random, and keeps at it until Claude finishes the turn. Six are in the
+at random, and keeps at it until Claude finishes the turn. Seven are in the
 pick all year:
 
 | Working | Running | Working, until it blows up |
@@ -14,13 +14,13 @@ pick all year:
 The third one's picture is shortened: in a session the bang comes a minute
 after the skill starts, so a run that ends sooner never gets there.
 
-| Keeping an eye out | Dozing off | Asleep |
-| --- | --- | --- |
-| ![The character waving, then panicking as smoke rises from the corner](docs/lab.gif) | ![The character dozing off on his feet, tipping over, then getting back up](docs/snoozing.gif) | ![The character asleep in bed, falling out of it and climbing back in](docs/sleeping.gif) |
-| "Keeping an eye on *skill-name*…" | "Dozing through *skill-name*…" | "Sleeping on *skill-name*…" |
-| He waves hello. Smoke starts rising from the corner; he freezes, panics, and settles once it clears | Dozing on his feet, he tips over, sleeps on where he lands, wakes with a start and gets back up | In bed with his teddy, he rolls off the edge onto the floor with a "THUD!", then climbs back in |
+| Thinking | Keeping an eye out | Dozing off | Asleep |
+| --- | --- | --- | --- |
+| ![The character with a hand on his chin under a thought bubble, where a light bulb comes on and pops](docs/thinking.gif) | ![The character waving, then panicking as smoke rises from the corner](docs/lab.gif) | ![The character dozing off on his feet, tipping over, then getting back up](docs/snoozing.gif) | ![The character asleep in bed, falling out of it and climbing back in](docs/sleeping.gif) |
+| "Thinking about *skill-name*…" | "Keeping an eye on *skill-name*…" | "Dozing through *skill-name*…" | "Sleeping on *skill-name*…" |
+| A hand on his chin, dots coming and going in a thought bubble. A light bulb comes on, his finger goes up, and the bulb goes "POP!" | He waves hello. Smoke starts rising from the corner; he freezes, panics, and settles once it clears | Dozing on his feet, he tips over, sleeps on where he lands, wakes with a start and gets back up | In bed with his teddy, he rolls off the edge onto the floor with a "THUD!", then climbs back in |
 
-A seventh joins the pick by the month, so each has one chance in seven:
+An eighth joins the pick by the month, so each has one chance in eight:
 
 | Winter (Dec to Feb) | Spring (Mar to May) | Summer (Jun to Aug) | Fall (Sep to Nov) |
 | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ Set these in `/config`, or when the plugin is installed.
 | `show` | `true` | Draw the character. Turn it off to keep the mod installed and see nothing |
 | `plugins` | the five plugins above | Plugin names, separated by commas, whose skills count as yours |
 | `includeUserSkills` | `true` | Also count skills kept in `~/.claude/skills` |
-| `scene` | `random` | `random` picks afresh each run from `work`, `run`, `boom`, `lab`, `snooze`, `sleep` and the current season's scene; any of those six names always shows that one (`boom` is the one where the laptop blows up, `lab` the smoke, `snooze` the tipping over, `sleep` the fall out of bed); `season` always shows the current season's |
+| `scene` | `random` | `random` picks afresh each run from `work`, `think`, `run`, `boom`, `lab`, `snooze`, `sleep` and the current season's scene; any of those seven names always shows that one (`think` is the idea that pops, `boom` is the one where the laptop blows up, `lab` the smoke, `snooze` the tipping over, `sleep` the fall out of bed); `season` always shows the current season's |
 
 ## Where it works
 
@@ -106,7 +106,7 @@ The [repo README](https://github.com/primelogiclabio/claude-tools#installing) ha
 
 ## Using your own character
 
-The animations are in `assets/`: `work.svg`, `run.svg`, `lab.svg`,
+The animations are in `assets/`: `work.svg`, `think.svg`, `run.svg`, `lab.svg`,
 `snooze.svg` and `sleep.svg`; for the blow-up
 scene `boom.svg` (two seconds of overheating, the bang, the smoke clearing)
 and `fried.svg` (the aftermath); and one for each season, `winter.svg`,
